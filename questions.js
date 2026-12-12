@@ -1,29 +1,59 @@
 const QUESTIONS_BANK = [
-  // Pi Network
+  // 🟣 Pi Network (12)
   { type: "pi", cat: "🟣 Pi Network", q: "À quelle date symbolique Pi Network a-t-il été lancé ?", opts: ["14 mars 2019 (Pi Day)", "1er janvier 2020", "31 octobre 2018", "14 juillet 2021"], ans: 0, info: "Le 14 mars (3/14) correspond au nombre mathématique Pi (3,14)." },
   { type: "pi", cat: "🟣 Pi Network", q: "De quelle université viennent les fondateurs de Pi Network ?", opts: ["Harvard", "MIT", "Stanford", "Oxford"], ans: 2, info: "Nicolas Kokkalis et Chengdiao Fan sont docteurs de l'université de Stanford." },
   { type: "pi", cat: "🟣 Pi Network", q: "Quel protocole de consensus utilise la blockchain Pi ?", opts: ["Proof of Work", "Stellar Consensus Protocol (SCP)", "Proof of History", "Lightning"], ans: 1, info: "Le SCP permet de sécuriser le réseau sans gaspiller d'électricité." },
   { type: "pi", cat: "🟣 Pi Network", q: "Quelle application officielle permet d'ouvrir les Pi Apps et le Pi Wallet ?", opts: ["Pi Miner", "Pi Browser", "Pi Chrome", "Pi Exchange"], ans: 1, info: "Pi Browser est le navigateur officiel de l'écosystème Web3 de Pi." },
   { type: "pi", cat: "🟣 Pi Network", q: "Combien de personnes faut-il dans son Cercle de Sécurité pour atteindre 100 % ?", opts: ["3 personnes", "5 personnes", "10 personnes", "20 personnes"], ans: 1, info: "5 Pionniers de confiance suffisent pour compléter votre cercle à 100 %." },
+  { type: "pi", cat: "🟣 Pi Network", q: "À quoi sert la vérification KYC sur Pi Network ?", opts: ["Acheter des actions", "Vérifier qu'il s'agit d'un humain réel (1 compte par personne)", "Accélérer le Wi-Fi", "Changer la couleur de l'app"], ans: 1, info: "Le KYC protège le réseau contre les robots et les faux comptes." },
+  { type: "pi", cat: "🟣 Pi Network", q: "Comment appelle-t-on les utilisateurs de l'application Pi Network ?", opts: ["Les Mineurs X", "Les Pionniers", "Les Validateurs Pro", "Les Pilotes"], ans: 1, info: "Les membres de la communauté Pi s'appellent les Pionniers." },
+  { type: "pi", cat: "🟣 Pi Network", q: "Quelle est la durée d'une session quotidienne sur l'app Pi Network ?", opts: ["1 heure", "12 heures", "24 heures", "7 jours"], ans: 2, info: "Chaque session dure 24 heures avant de devoir être relancée." },
+  { type: "pi", cat: "🟣 Pi Network", q: "Qu'est-ce qu'un « Pi Node » ?", opts: ["Un jeu de société", "Un logiciel sur PC qui participe à la blockchain Pi", "Une carte bancaire", "Un câble USB"], ans: 1, info: "Les Pi Nodes sur ordinateur valident et sécurisent le grand livre." },
+  { type: "pi", cat: "🟣 Pi Network", q: "À quoi sert le réseau « Testnet » pour les développeurs ?", opts: ["Tester des apps avec de faux Pi (Test-Pi) sans risque", "Vendre des cryptos", "Envoyer des SMS", "Supprimer son compte"], ans: 0, info: "Le Testnet permet de tester toutes les fonctions avant le Mainnet." },
+  { type: "pi", cat: "🟣 Pi Network", q: "Quel outil du Pi Browser permet de partager des idées d'applications ?", opts: ["Pi Brainstorm", "Pi ChatBox", "Pi Music", "Pi Maps"], ans: 0, info: "Brainstorm permet à la communauté de proposer et voter pour des projets." },
+  { type: "pi", cat: "🟣 Pi Network", q: "Pourquoi Pi Network ne consomme-t-il presque pas de batterie sur téléphone ?", opts: ["Il éteint l'écran", "Il n'utilise pas de calcul lourd (Proof of Work)", "Il marche sans internet", "Il utilise le Bluetooth"], ans: 1, info: "Le consensus par cercles de confiance évite les calculs énergivores." },
 
-  // Culture générale
+  // 🌍 Culture & Géographie (13)
   { type: "culture", cat: "🌍 Culture", q: "Quel est le plus grand océan du monde ?", opts: ["Atlantique", "Indien", "Pacifique", "Arctique"], ans: 2, info: "L'océan Pacifique couvre environ un tiers de toute la planète." },
   { type: "culture", cat: "🌍 Culture", q: "Quel continent compte le plus grand nombre de pays ?", opts: ["L'Asie", "L'Europe", "L'Amérique", "L'Afrique"], ans: 3, info: "L'Afrique compte 54 pays souverains reconnus par l'ONU." },
   { type: "culture", cat: "🌍 Culture", q: "Qui a peint « La Joconde » ?", opts: ["Picasso", "Michel-Ange", "Van Gogh", "Léonard de Vinci"], ans: 3, info: "Elle est exposée au musée du Louvre à Paris." },
   { type: "culture", cat: "🌍 Culture", q: "Quelle est la capitale du Japon ?", opts: ["Kyoto", "Tokyo", "Osaka", "Séoul"], ans: 1, info: "Tokyo est la plus grande aire urbaine du monde." },
   { type: "culture", cat: "🌍 Culture", q: "Quel est le plus haut sommet du monde ?", opts: ["Le Kilimandjaro", "Le Mont Blanc", "L'Everest", "Le K2"], ans: 2, info: "L'Everest culmine à environ 8 849 mètres dans l'Himalaya." },
+  { type: "culture", cat: "🌍 Culture", q: "Quel est le plus long fleuve d'Afrique ?", opts: ["Le Congo", "Le Niger", "Le Nil", "Le Zambèze"], ans: 2, info: "Le Nil s'étend sur environ 6 650 kilomètres." },
+  { type: "culture", cat: "🌍 Culture", q: "Quel pays surnomme-t-on le « Pays du Soleil-Levant » ?", opts: ["La Chine", "La Corée du Sud", "Le Japon", "La Thaïlande"], ans: 2, info: "En japonais, Nihon signifie littéralement « origine du soleil »." },
+  { type: "culture", cat: "🌍 Culture", q: "Quelle est la capitale du Burkina Faso ?", opts: ["Bobo-Dioulasso", "Ouagadougou", "Bamako", "Niamey"], ans: 1, info: "Ouagadougou est le centre politique et culturel du pays." },
+  { type: "culture", cat: "🌍 Culture", q: "Quel est le plus grand désert chaud du monde ?", opts: ["Le Kalahari", "Le Sahara", "Le désert de Gobi", "L'Atacama"], ans: 1, info: "Le Sahara couvre plus de 8 millions de km² en Afrique du Nord." },
+  { type: "culture", cat: "🌍 Culture", q: "Combien de jours compte une année bissextile ?", opts: ["364 jours", "365 jours", "366 jours", "367 jours"], ans: 2, info: "On ajoute un 29 février tous les 4 ans." },
+  { type: "culture", cat: "🌍 Culture", q: "Quelle est la langue officielle du Brésil ?", opts: ["L'espagnol", "Le portugais", "Le français", "L'italien"], ans: 1, info: "Le Brésil est le plus grand pays lusophone au monde." },
+  { type: "culture", cat: "🌍 Culture", q: "Dans quelle ville se trouve la Tour Eiffel ?", opts: ["Londres", "Bruxelles", "Paris", "Lyon"], ans: 2, info: "Elle a été construite pour l'Exposition universelle de 1889." },
+  { type: "culture", cat: "🌍 Culture", q: "Quel animal est surnommé le « roi de la savane » ?", opts: ["Le guépard", "L'éléphant", "Le lion", "Le buffle"], ans: 2, info: "Le lion est célèbre pour sa crinière et son rugissement puissant." },
 
-  // Sport
+  // ⚽ Sport (12)
   { type: "sport", cat: "⚽ Sport", q: "Qui a remporté la Coupe du Monde de football 2022 ?", opts: ["La France", "Le Brésil", "L'Argentine", "Le Maroc"], ans: 2, info: "L'Argentine a gagné la finale face à la France aux tirs au but." },
-  { type: "sport", cat: "⚽ Sport", q: "Combien de joueurs par équipe sont sur le terrain au coup d'envoi d'un match de football ?", opts: ["9", "10", "11", "12"], ans: 2, info: "10 joueurs de champ et 1 gardien, soit 11 joueurs au total." },
+  { type: "sport", cat: "⚽ Sport", q: "Combien de joueurs par équipe sont sur le terrain au coup d'envoi au football ?", opts: ["9", "10", "11", "12"], ans: 2, info: "10 joueurs de champ et 1 gardien, soit 11 joueurs au total." },
   { type: "sport", cat: "⚽ Sport", q: "Quel sport est pratiqué en NBA ?", opts: ["Baseball", "Basketball", "Football américain", "Hockey"], ans: 1, info: "La NBA est la ligue nord-américaine de basketball." },
   { type: "sport", cat: "⚽ Sport", q: "Combien y a-t-il d'anneaux sur le drapeau olympique ?", opts: ["4", "5", "6", "7"], ans: 1, info: "Les 5 anneaux symbolisent les 5 continents unis par le sport." },
   { type: "sport", cat: "⚽ Sport", q: "Quelle est la durée réglementaire d'un match de football (hors prolongations) ?", opts: ["60 minutes", "80 minutes", "90 minutes", "100 minutes"], ans: 2, info: "Deux mi-temps de 45 minutes chacune." },
+  { type: "sport", cat: "⚽ Sport", q: "Quel pays a remporté le plus de Coupes du Monde de football ?", opts: ["L'Allemagne", "L'Italie", "Le Brésil", "L'Argentine"], ans: 2, info: "Le Brésil détient le record avec 5 étoiles (1958, 1962, 1970, 1994, 2002)." },
+  { type: "sport", cat: "⚽ Sport", q: "Quel joueur africain a remporté le Ballon d'Or en 1995 ?", opts: ["Didier Drogba", "Samuel Eto'o", "George Weah", "Sadio Mané"], ans: 2, info: "Le Libérien George Weah est le premier Africain à avoir reçu ce trophée." },
+  { type: "sport", cat: "⚽ Sport", q: "Combien de points vaut un tir réussi derrière la ligne des 3 points au basket ?", opts: ["1 point", "2 points", "3 points", "4 points"], ans: 2, info: "Un tir longue distance derrière l'arc rapporte 3 points." },
+  { type: "sport", cat: "⚽ Sport", q: "Dans quel sport utilise-t-on une raquette et un volant ?", opts: ["Le tennis", "Le squash", "Le badminton", "Le ping-pong"], ans: 2, info: "Le volant peut dépasser les 400 km/h sur un smash !" },
+  { type: "sport", cat: "⚽ Sport", q: "Quel carton entraîne une expulsion immédiate au football ?", opts: ["Carton bleu", "Carton jaune", "Carton vert", "Carton rouge"], ans: 3, info: "Le joueur doit quitter le terrain immédiatement sans être remplacé." },
+  { type: "sport", cat: "⚽ Sport", q: "Tous les combien d'années ont lieu les Jeux Olympiques d'été ?", opts: ["Tous les 2 ans", "Tous les 3 ans", "Tous les 4 ans", "Tous les 5 ans"], ans: 2, info: "Une olympiade dure 4 ans." },
+  { type: "sport", cat: "⚽ Sport", q: "Quel pays a remporté la Coupe d'Afrique des Nations (CAN 2023) en 2024 ?", opts: ["Le Nigeria", "La Côte d'Ivoire", "Le Sénégal", "Le Maroc"], ans: 1, info: "La Côte d'Ivoire a remporté la finale à domicile 2-1 face au Nigeria." },
 
-  // Sciences & Tech
+  // 🔬 Sciences & Tech (13)
   { type: "tech", cat: "🔬 Sciences", q: "Quel est le symbole chimique de l'or ?", opts: ["Ag", "Or", "Au", "Fe"], ans: 2, info: "Au vient du mot latin « Aurum »." },
   { type: "tech", cat: "🔬 Sciences", q: "Combien de cœurs possède une pieuvre ?", opts: ["1", "2", "3", "4"], ans: 2, info: "2 cœurs pour ses branchies et 1 cœur principal." },
   { type: "tech", cat: "💻 Tech", q: "En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?", opts: ["1965", "1969", "1972", "1959"], ans: 1, info: "Neil Armstrong a posé le pied sur la Lune le 20 juillet 1969." },
   { type: "tech", cat: "🌌 Espace", q: "Quelle est la planète la plus proche du Soleil ?", opts: ["Vénus", "Mars", "Mercure", "La Terre"], ans: 2, info: "Mercure fait le tour du Soleil en seulement 88 jours." },
-  { type: "tech", cat: "🔢 Maths", q: "Quelle est la valeur approchée du nombre Pi (π) ?", opts: ["2,718", "3,14159", "1,618", "3,4159"], ans: 1, info: "Pi est le rapport entre le périmètre d'un cercle et son diamètre." }
+  { type: "tech", cat: "🔢 Maths", q: "Quelle est la valeur approchée du nombre Pi (π) ?", opts: ["2,718", "3,14159", "1,618", "3,4159"], ans: 1, info: "Pi est le rapport entre le périmètre d'un cercle et son diamètre." },
+  { type: "tech", cat: "🔬 Sciences", q: "Quel gaz respirons-nous principalement pour vivre ?", opts: ["L'hélium", "Le dioxygène (O₂)", "Le méthane", "L'argon"], ans: 1, info: "L'oxygène représente environ 21 % de l'air que nous respirons." },
+  { type: "tech", cat: "🌌 Espace", q: "Combien y a-t-il de planètes dans notre système solaire ?", opts: ["7", "8", "9", "10"], ans: 1, info: "Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus et Neptune." },
+  { type: "tech", cat: "🔬 Sciences", q: "Quelle est la formule chimique de l'eau ?", opts: ["CO₂", "H₂O", "O₂", "NaCl"], ans: 1, info: "Une molécule d'eau contient 2 atomes d'hydrogène et 1 d'oxygène." },
+  { type: "tech", cat: "🔬 Sciences", q: "Quel métal est liquide à température ambiante ?", opts: ["Le fer", "Le cuivre", "Le mercure", "L'aluminium"], ans: 2, info: "Le mercure était autrefois utilisé dans les thermomètres." },
+  { type: "tech", cat: "💻 Tech", q: "Que signifie « www » au début des adresses internet ?", opts: ["World Wide Web", "Web World Work", "Wide Window Web", "World Web Way"], ans: 0, info: "Inventé par Tim Berners-Lee en 1989." },
+  { type: "tech", cat: "🌌 Espace", q: "Quelle planète surnomme-t-on la « planète rouge » ?", opts: ["Vénus", "Jupiter", "Mars", "Saturne"], ans: 2, info: "Sa couleur vient de l'oxyde de fer (rouille) présent sur son sol." },
+  { type: "tech", cat: "💻 Tech", q: "Combien de bits y a-t-il dans un octet ?", opts: ["4 bits", "8 bits", "16 bits", "32 bits"], ans: 1, info: "Un octet (byte) est toujours composé de 8 bits." },
+  { type: "tech", cat: "🔬 Sciences", q: "Quel organe du corps humain pompe le sang ?", opts: ["Le foie", "Les poumons", "Le cœur", "L'estomac"], ans: 2, info: "Le cœur bat environ 100 000 fois par jour !" }
 ];
