@@ -524,3 +524,6 @@ $("refreshRankBtn").addEventListener("click", loadLeaderboard);
 
 loadGuestLocal();
 updateAllUI();
+if (window.Pi && (/PiBrowser/i.test(navigator.userAgent) || location.hostname.includes("pinet.com"))) {
+  connectPi();
+}
