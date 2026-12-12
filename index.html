@@ -6,7 +6,6 @@
   <title>PiMix Quiz</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <div class="app">
@@ -33,6 +32,9 @@
           <button class="cat-btn" data-cat="tech">🔬 Sciences & Tech</button>
         </div>
 
+        <div id="playsLeftBadge" class="tag" style="display:block; text-align:center; margin-bottom:10px;">
+          🎮 Parties dispo : 5 / 5 aujourd'hui
+        </div>
         <button id="startBtn" class="btn btn-gold">▶ Jouer maintenant</button>
         <button id="piLoginBtn" class="btn btn-pi">🟣 Se connecter avec Pi</button>
         <p id="piStatusMsg" class="note">Connectez votre compte Pi pour sauvegarder vos PiM et entrer dans le classement mondial.</p>
@@ -105,6 +107,10 @@
       <div class="card" style="margin-bottom:12px;">
         <div class="section-title">🛒 Boutique (avec vos PiM)</div>
         <div class="list-item">
+          <div><strong>🎮 +5 Parties bonus</strong><div style="font-size:0.75rem; color:var(--muted);">Jouez au-delà des 5 par jour</div></div>
+          <button id="buyPlays" class="shop-btn">150 PiM</button>
+        </div>
+        <div class="list-item">
           <div><strong>🎯 +1 Joker 50/50</strong><div style="font-size:0.75rem; color:var(--muted);">Élimine 2 mauvaises réponses</div></div>
           <button id="buyJ1" class="shop-btn">100 PiM</button>
         </div>
@@ -121,7 +127,7 @@
       <div class="card">
         <div class="section-title">💎 Boutique Pi (Testnet)</div>
         <div class="list-item" style="margin-bottom:0;">
-          <div><strong>👑 Pack VIP</strong><div style="font-size:0.75rem; color:var(--muted);">+5 Jokers & +10 PiM/h permanent</div></div>
+          <div><strong>👑 Pack VIP</strong><div style="font-size:0.75rem; color:var(--muted);">+5 Jokers, +10 PiM/h & +10 Parties</div></div>
           <button id="buyVipPi" class="shop-btn" style="background:var(--purple-light); color:#fff;">0.01 Test-Pi</button>
         </div>
       </div>
@@ -139,4 +145,4 @@
   <script src="questions.js"></script>
   <script src="app.js"></script>
 </body>
-          </html>
+            </html>
