@@ -3,725 +3,133 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PiMix Quiz - Défi Culture & Pi</title>
-  <!-- Pi Network SDK officiel -->
+  <title>PiMix Quiz</title>
+  <link rel="stylesheet" href="style.css" />
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-  <style>
-    :root {
-      --bg: #141124;
-      --card: #1f1a38;
-      --purple: #6c3fd1;
-      --purple-light: #8b5cf6;
-      --gold: #f5b700;
-      --text: #f8fafc;
-      --muted: #a8a2c2;
-      --green: #10b981;
-      --red: #ef4444;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background: linear-gradient(160deg, #141124 0%, #241942 100%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 460px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--card);
-      padding: 12px 16px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .logo {
-      font-weight: 800;
-      font-size: 1.15rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .logo span {
-      color: var(--gold);
-    }
-
-    .user-badge {
-      font-size: 0.82rem;
-      background: rgba(108, 63, 209, 0.35);
-      border: 1px solid var(--purple-light);
-      padding: 6px 10px;
-      border-radius: 20px;
-      color: var(--text);
-      max-width: 160px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 20px;
-      padding: 22px 18px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Écran d'accueil */
-    .hero-icon {
-      font-size: 3rem;
-      text-align: center;
-      margin-bottom: 10px;
-    }
-
-    h1 {
-      text-align: center;
-      font-size: 1.5rem;
-      margin-bottom: 8px;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.45;
-      margin-bottom: 20px;
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .stat-box {
-      background: rgba(255, 255, 255, 0.04);
-      padding: 12px;
-      border-radius: 14px;
-      text-align: center;
-    }
-
-    .stat-val {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: var(--gold);
-    }
-
-    .stat-lbl {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 15px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.2s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--gold), #e09f00);
-      color: #141124;
-      margin-bottom: 10px;
-    }
-
-    .btn-pi {
-      background: linear-gradient(135deg, var(--purple), var(--purple-light));
-      color: white;
-    }
-
-    .pi-note {
-      margin-top: 12px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.4;
-    }
-
-    /* Écran de jeu */
-    .quiz-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .timer {
-      background: rgba(245, 183, 0, 0.15);
-      color: var(--gold);
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 12px;
-    }
-
-    .timer.danger {
-      background: rgba(239, 68, 68, 0.2);
-      color: var(--red);
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 7px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-bottom: 18px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--purple-light), var(--gold));
-      width: 0%;
-      transition: width 0.3s ease;
-    }
-
-    .category-tag {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 10px;
-      background: rgba(139, 92, 246, 0.2);
-      color: #c4b5fd;
-      margin-bottom: 10px;
-    }
-
-    .question-text {
-      font-size: 1.15rem;
-      font-weight: 700;
-      line-height: 1.4;
-      margin-bottom: 18px;
-    }
-
-    .answers {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .answer-btn {
-      width: 100%;
-      text-align: left;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1.5px solid rgba(255, 255, 255, 0.1);
-      color: var(--text);
-      padding: 14px 16px;
-      border-radius: 14px;
-      font-size: 0.96rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .answer-btn.correct {
-      background: rgba(16, 185, 129, 0.2);
-      border-color: var(--green);
-      color: #6ee7b7;
-    }
-
-    .answer-btn.wrong {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: var(--red);
-      color: #fca5a5;
-    }
-
-    .answer-btn.disabled-opt {
-      opacity: 0.25;
-      pointer-events: none;
-    }
-
-    .feedback-box {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      font-size: 0.88rem;
-      line-height: 1.4;
-      color: #e2e8f0;
-    }
-
-    .quiz-actions {
-      margin-top: 14px;
-      display: flex;
-      gap: 10px;
-    }
-
-    .btn-small {
-      padding: 12px;
-      font-size: 0.9rem;
-      border-radius: 12px;
-      border: 1px solid rgba(245, 183, 0, 0.4);
-      background: rgba(245, 183, 0, 0.12);
-      color: var(--gold);
-      font-weight: 700;
-      cursor: pointer;
-      flex: 1;
-    }
-
-    .btn-small:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    /* Écran de fin */
-    .result-score {
-      text-align: center;
-      font-size: 2.6rem;
-      font-weight: 900;
-      color: var(--gold);
-      margin: 10px 0;
-    }
-
-    .rank-badge {
-      text-align: center;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #c4b5fd;
-      margin-bottom: 18px;
-    }
-  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <div class="app">
-    <!-- En-tête -->
     <div class="header">
       <div class="logo">π <span>PiMix</span> Quiz</div>
       <div id="userBadge" class="user-badge">Invité</div>
     </div>
 
-    <!-- Écran 1 : Accueil -->
-    <div id="startScreen" class="card">
-      <div class="hero-icon">🧠⚡</div>
-      <h1>Prêt pour le défi ?</h1>
-      <p class="subtitle">
-        10 questions mélangées : Culture générale, Sport, Tech & Pi Network. Répondez vite pour marquer plus de points !
-      </p>
-
-      <div class="stats-row">
-        <div class="stat-box">
-          <div id="bestScoreDisplay" class="stat-val">0</div>
-          <div class="stat-lbl">Meilleur score</div>
+    <!-- ONGLET 1 : JOUER -->
+    <div id="tab-play" class="tab-view">
+      <div id="homeCard" class="card">
+        <div class="stats-grid">
+          <div class="stat-box"><div id="uiPoints" class="stat-val">50</div><div class="stat-lbl">Points</div></div>
+          <div class="stat-box"><div id="uiBest" class="stat-val">0</div><div class="stat-lbl">Record</div></div>
+          <div class="stat-box"><div id="uiJokers" class="stat-val">2</div><div class="stat-lbl">Jokers</div></div>
         </div>
-        <div class="stat-box">
-          <div id="gamesPlayedDisplay" class="stat-val">0</div>
-          <div class="stat-lbl">Parties jouées</div>
+
+        <div class="section-title">Choisissez un thème :</div>
+        <div class="cat-grid">
+          <button class="cat-btn full active" data-cat="mix">🎲 Tout mélangé (10 questions)</button>
+          <button class="cat-btn" data-cat="pi">🟣 Pi Network</button>
+          <button class="cat-btn" data-cat="culture">🌍 Culture</button>
+          <button class="cat-btn" data-cat="sport">⚽ Sport</button>
+          <button class="cat-btn" data-cat="tech">🔬 Sciences & Tech</button>
+        </div>
+
+        <button id="startBtn" class="btn btn-gold">▶ Jouer maintenant</button>
+        <button id="piLoginBtn" class="btn btn-pi">🟣 Se connecter avec Pi</button>
+        <p id="piStatusMsg" class="note">Connectez votre compte Pi pour sauvegarder vos points et entrer dans le classement mondial.</p>
+      </div>
+
+      <div id="quizCard" class="card hidden">
+        <div class="quiz-top">
+          <span id="qCounter">Question 1 / 10</span>
+          <span>Score : <strong id="qMatchScore">0</strong></span>
+          <span id="timerBox" class="timer">15s</span>
+        </div>
+        <div class="progress-bar"><div id="qProgress" class="progress-fill"></div></div>
+        <div id="qCat" class="tag">Catégorie</div>
+        <div id="qText" class="question-text"></div>
+        <div id="answersBox" class="answers"></div>
+        <div id="feedbackBox" class="feedback-box hidden"></div>
+        <div class="quiz-actions">
+          <button id="jokerBtn" class="btn-joker">🎯 Joker 50/50</button>
+          <button id="nextBtn" class="btn btn-gold hidden" style="flex:1.3;">Suivant →</button>
         </div>
       </div>
 
-      <button id="startBtn" class="btn btn-primary">▶ Jouer maintenant</button>
-      <button id="piLoginBtn" class="btn btn-pi">🟣 Se connecter avec Pi</button>
-      <p id="piStatusMsg" class="pi-note">
-        Astuce : vous pouvez jouer immédiatement en Invité, ou connecter votre compte Pi dans le Pi Browser.
-      </p>
+      <div id="endCard" class="card hidden" style="text-align:center;">
+        <div style="font-size:2.8rem;">🏆</div>
+        <h2 style="margin:6px 0;">Partie terminée !</h2>
+        <div id="endScore" style="font-size:2.2rem; font-weight:900; color:var(--gold); margin:8px 0;">+0 pts</div>
+        <p id="endSummary" class="note" style="margin-bottom:16px;"></p>
+        <button id="replayBtn" class="btn btn-gold">🔄 Rejouer</button>
+        <button id="backHomeBtn" class="btn btn-outline">🏠 Retour</button>
+      </div>
     </div>
 
-    <!-- Écran 2 : Quiz -->
-    <div id="quizScreen" class="card hidden">
-      <div class="quiz-top">
-        <span id="questionCounter">Question 1 / 10</span>
-        <span>Score : <strong id="currentScore">0</strong></span>
-        <span id="timerDisplay" class="timer">15s</span>
-      </div>
-
-      <div class="progress-bar">
-        <div id="progressFill" class="progress-fill"></div>
-      </div>
-
-      <div id="categoryTag" class="category-tag">Catégorie</div>
-      <div id="questionText" class="question-text">Chargement...</div>
-      <div id="answersContainer" class="answers"></div>
-
-      <div id="feedbackBox" class="feedback-box hidden"></div>
-
-      <div class="quiz-actions">
-        <button id="fiftyFiftyBtn" class="btn-small">🎯 Joker 50/50 (1)</button>
-        <button id="nextBtn" class="btn btn-primary hidden" style="margin:0; flex: 1.4;">Suivant →</button>
+    <!-- ONGLET 2 : RÉCOLTE 24H -->
+    <div id="tab-harvest" class="tab-view hidden">
+      <div class="card" style="text-align:center;">
+        <h2>⚡ Récolte Quotidienne</h2>
+        <p class="note" style="margin-top:4px;">Lancez une session de 24h pour gagner des points PiMix. Réussir des quiz augmente votre vitesse !</p>
+        <div id="harvestRing" class="harvest-ring">
+          <div id="harvestAmt" class="harvest-amount">0.00 pts</div>
+          <div id="harvestTimer" class="harvest-sub">Session prête (24h)</div>
+        </div>
+        <div id="harvestRateBadge" class="tag" style="margin-bottom:14px;">Vitesse : 10 pts / heure</div>
+        <button id="harvestBtn" class="btn btn-gold">⚡ Démarrer la récolte 24h</button>
       </div>
     </div>
 
-    <!-- Écran 3 : Résultat -->
-    <div id="endScreen" class="card hidden">
-      <div class="hero-icon">🏆</div>
-      <h1>Partie terminée !</h1>
-      <div id="finalScore" class="result-score">0 pts</div>
-      <div id="rankText" class="rank-badge">Pionnier Curieux</div>
-      <p id="summaryText" class="subtitle"></p>
+    <!-- ONGLET 3 : CLASSEMENT -->
+    <div id="tab-rank" class="tab-view hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2>🏆 Top Pionniers</h2>
+          <button id="refreshRankBtn" class="shop-btn">🔄 Actualiser</button>
+        </div>
+        <div id="leaderboardList"></div>
+      </div>
+    </div>
 
-      <button id="replayBtn" class="btn btn-primary">🔄 Rejouer</button>
-      <button id="homeBtn" class="btn btn-pi">🏠 Accueil</button>
+    <!-- ONGLET 4 : PROFIL & BOUTIQUE -->
+    <div id="tab-profile" class="tab-view hidden">
+      <div class="card" style="margin-bottom:12px;">
+        <h2 id="profName">Mode Invité</h2>
+        <div id="profRank" class="tag" style="margin-top:6px;">🌱 Pionnier Débutant</div>
+        <div class="stats-grid" style="grid-template-columns:1fr 1fr; margin-top:10px; margin-bottom:0;">
+          <div class="stat-box"><div id="profGames" class="stat-val">0</div><div class="stat-lbl">Parties jouées</div></div>
+          <div class="stat-box"><div id="profRate" class="stat-val">10 pts/h</div><div class="stat-lbl">Vitesse récolte</div></div>
+        </div>
+        <button id="profLoginBtn" class="btn btn-pi" style="margin-top:12px;">🟣 Se connecter avec Pi</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">🛒 Boutique (avec vos points)</div>
+        <div class="list-item">
+          <div><strong>🎯 +1 Joker 50/50</strong><div style="font-size:0.75rem; color:var(--muted);">Élimine 2 mauvaises réponses</div></div>
+          <button id="buyJ1" class="shop-btn">100 pts</button>
+        </div>
+        <div class="list-item">
+          <div><strong>🎯 Pack 3 Jokers</strong><div style="font-size:0.75rem; color:var(--muted);">Économisez 50 pts</div></div>
+          <button id="buyJ3" class="shop-btn">250 pts</button>
+        </div>
+        <div class="list-item">
+          <div><strong>⚡ Boost +5 pts/h</strong><div style="font-size:0.75rem; color:var(--muted);">Accélère la récolte 24h</div></div>
+          <button id="buyBoost" class="shop-btn">400 pts</button>
+        </div>
+        <p class="note">💎 Bientôt : packs VIP payables en Test-Pi !</p>
+      </div>
     </div>
   </div>
 
-  <script>
-    // 1. Initialisation sécurisée du Pi SDK
-    let piUser = null;
-    try {
-      if (window.Pi) {
-        Pi.init({ version: "2.0" });
-      }
-    } catch (err) {
-      console.log("Pi SDK non disponible hors Pi Browser :", err);
-    }
+  <!-- BARRE DU BAS -->
+  <nav id="bottomNav" class="bottom-nav">
+    <button class="nav-item active" data-tab="tab-play"><span class="ico">🏠</span>Jouer</button>
+    <button class="nav-item" data-tab="tab-harvest"><span class="ico">⚡</span>Récolte</button>
+    <button class="nav-item" data-tab="tab-rank"><span class="ico">🏆</span>Classement</button>
+    <button class="nav-item" data-tab="tab-profile"><span class="ico">👤</span>Profil</button>
+  </nav>
 
-    // 2. Banque de questions (Mélange Culture, Pi Network, Sport, Sciences)
-    const QUESTIONS_BANK = [
-      {
-        cat: "🟣 Pi Network",
-        q: "À quelle date symbolique le projet Pi Network a-t-il été officiellement lancé ?",
-        opts: ["14 mars 2019 (Pi Day)", "1er janvier 2020", "31 octobre 2018", "14 juillet 2021"],
-        ans: 0,
-        info: "Le 14 mars (3/14 au format américain) correspond au nombre Pi (3,14)."
-      },
-      {
-        cat: "🌍 Culture",
-        q: "Quel est le plus grand océan du monde ?",
-        opts: ["L'océan Atlantique", "L'océan Indien", "L'océan Pacifique", "L'océan Arctique"],
-        ans: 2,
-        info: "L'océan Pacifique couvre environ un tiers de la surface de la Terre !"
-      },
-      {
-        cat: "⚽ Sport",
-        q: "Quelle équipe nationale a remporté la Coupe du Monde de football 2022 ?",
-        opts: ["La France", "Le Brésil", "L'Argentine", "La Croatie"],
-        ans: 2,
-        info: "L'Argentine a battu la France aux tirs au but après un match légendaire (3-3)."
-      },
-      {
-        cat: "🔬 Sciences",
-        q: "Combien de cœurs possède une pieuvre ?",
-        opts: ["1 cœur", "2 cœurs", "3 cœurs", "4 cœurs"],
-        ans: 2,
-        info: "Elle a 2 cœurs pour ses branchies et 1 cœur principal pour le reste du corps."
-      },
-      {
-        cat: "🟣 Pi Network",
-        q: "Sur quel protocole de consensus s'appuie la blockchain Pi Network ?",
-        opts: ["Proof of Work (Bitcoin)", "Stellar Consensus Protocol (SCP)", "Proof of History", "Lightning Network"],
-        ans: 1,
-        info: "Pi utilise le SCP avec des cercles de sécurité pour consommer très peu d'énergie."
-      },
-      {
-        cat: "🌍 Culture",
-        q: "Quel continent compte le plus grand nombre de pays ?",
-        opts: ["L'Asie", "L'Europe", "L'Amérique", "L'Afrique"],
-        ans: 3,
-        info: "L'Afrique compte 54 pays souverains reconnus par l'ONU."
-      },
-      {
-        cat: "💻 Tech",
-        q: "En quelle année l'être humain a-t-il marché sur la Lune pour la première fois ?",
-        opts: ["1965", "1969", "1972", "1959"],
-        ans: 1,
-        info: "Neil Armstrong a posé le pied sur la Lune le 20 juillet 1969 (Apollo 11)."
-      },
-      {
-        cat: "🔬 Sciences",
-        q: "Quel est le symbole chimique de l'or ?",
-        opts: ["Ag", "Or", "Au", "Fe"],
-        ans: 2,
-        info: "Au vient du mot latin « Aurum », qui signifie or."
-      },
-      {
-        cat: "🎨 Art & Culture",
-        q: "Qui a peint le célèbre tableau « La Joconde » ?",
-        opts: ["Pablo Picasso", "Michel-Ange", "Vincent van Gogh", "Léonard de Vinci"],
-        ans: 3,
-        info: "Elle est exposée au musée du Louvre à Paris."
-      },
-      {
-        cat: "⚽ Sport",
-        q: "Au football, combien de joueurs d'une même équipe sont sur le terrain au coup d'envoi ?",
-        opts: ["9 joueurs", "10 joueurs", "11 joueurs", "12 joueurs"],
-        ans: 2,
-        info: "10 joueurs de champ et 1 gardien de but, soit 11 joueurs au total."
-      },
-      {
-        cat: "🔢 Mathématiques",
-        q: "Quelle est la valeur approchée du nombre Pi (π) ?",
-        opts: ["2,718", "3,14159", "1,618", "3,4159"],
-        ans: 1,
-        info: "Pi est le rapport entre la circonférence d'un cercle et son diamètre."
-      },
-      {
-        cat: "🌌 Espace",
-        q: "Quelle est la planète la plus proche du Soleil ?",
-        opts: ["Vénus", "Mars", "Mercure", "La Terre"],
-        ans: 2,
-        info: "Mercure fait le tour du Soleil en seulement 88 jours !"
-      }
-    ];
-
-    // 3. Variables d'état
-    let currentQuestions = [];
-    let currentIndex = 0;
-    let score = 0;
-    let correctCount = 0;
-    let timeLeft = 15;
-    let timerInterval = null;
-    let isAnswered = false;
-    let jokerUsed = false;
-
-    // Éléments DOM
-    const startScreen = document.getElementById("startScreen");
-    const quizScreen = document.getElementById("quizScreen");
-    const endScreen = document.getElementById("endScreen");
-    const userBadge = document.getElementById("userBadge");
-    const piStatusMsg = document.getElementById("piStatusMsg");
-
-    // Sauvegarde locale
-    function getStats() {
-      try {
-        return {
-          best: Number(localStorage.getItem("pimix_best") || 0),
-          games: Number(localStorage.getItem("pimix_games") || 0)
-        };
-      } catch {
-        return { best: 0, games: 0 };
-      }
-    }
-
-    function saveStats(newScore) {
-      try {
-        const s = getStats();
-        localStorage.setItem("pimix_games", s.games + 1);
-        if (newScore > s.best) {
-          localStorage.setItem("pimix_best", newScore);
-        }
-      } catch {}
-      refreshHomeStats();
-    }
-
-    function refreshHomeStats() {
-      const s = getStats();
-      document.getElementById("bestScoreDisplay").textContent = s.best;
-      document.getElementById("gamesPlayedDisplay").textContent = s.games;
-    }
-
-    // Connexion Pi Network
-    document.getElementById("piLoginBtn").addEventListener("click", async () => {
-      if (!window.Pi) {
-        piStatusMsg.textContent = "Ouvrez cette page dans le Pi Browser pour connecter votre compte Pi.";
-        return;
-      }
-      piStatusMsg.textContent = "Connexion à Pi en cours...";
-      try {
-        const auth = await Pi.authenticate(["username", "payments"], (payment) => {
-          console.log("Paiement incomplet :", payment);
-        });
-        piUser = auth.user;
-        userBadge.textContent = "@" + piUser.username;
-        piStatusMsg.textContent = "✅ Connecté en tant que @" + piUser.username;
-        document.getElementById("piLoginBtn").textContent = "✅ Compte Pi connecté";
-      } catch (err) {
-        console.error(err);
-        piStatusMsg.textContent = "Connexion impossible ici (utilisez le Pi Browser après configuration sur develop.pi).";
-      }
-    });
-
-    // Lancer le jeu
-    function startGame() {
-      // Mélanger et prendre 10 questions
-      currentQuestions = [...QUESTIONS_BANK].sort(() => Math.random() - 0.5).slice(0, 10);
-      currentIndex = 0;
-      score = 0;
-      correctCount = 0;
-      jokerUsed = false;
-
-      const jokerBtn = document.getElementById("fiftyFiftyBtn");
-      jokerBtn.disabled = false;
-      jokerBtn.textContent = "🎯 Joker 50/50 (1)";
-
-      startScreen.classList.add("hidden");
-      endScreen.classList.add("hidden");
-      quizScreen.classList.remove("hidden");
-
-      showQuestion();
-    }
-
-    function showQuestion() {
-      clearInterval(timerInterval);
-      isAnswered = false;
-      timeLeft = 15;
-
-      const qObj = currentQuestions[currentIndex];
-      document.getElementById("questionCounter").textContent = `Question ${currentIndex + 1} / ${currentQuestions.length}`;
-      document.getElementById("currentScore").textContent = score;
-      document.getElementById("progressFill").style.width = `${((currentIndex) / currentQuestions.length) * 100}%`;
-      document.getElementById("categoryTag").textContent = qObj.cat;
-      document.getElementById("questionText").textContent = qObj.q;
-
-      const feedbackBox = document.getElementById("feedbackBox");
-      feedbackBox.classList.add("hidden");
-      document.getElementById("nextBtn").classList.add("hidden");
-
-      const container = document.getElementById("answersContainer");
-      container.innerHTML = "";
-
-      qObj.opts.forEach((opt, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "answer-btn";
-        btn.textContent = opt;
-        btn.dataset.index = idx;
-        btn.addEventListener("click", () => handleAnswer(idx, btn));
-        container.appendChild(btn);
-      });
-
-      const jokerBtn = document.getElementById("fiftyFiftyBtn");
-      jokerBtn.disabled = jokerUsed;
-
-      updateTimerUI();
-      timerInterval = setInterval(() => {
-        timeLeft--;
-        updateTimerUI();
-        if (timeLeft <= 0) {
-          clearInterval(timerInterval);
-          handleTimeout();
-        }
-      }, 1000);
-    }
-
-    function updateTimerUI() {
-      const el = document.getElementById("timerDisplay");
-      el.textContent = `${timeLeft}s`;
-      if (timeLeft <= 5) {
-        el.classList.add("danger");
-      } else {
-        el.classList.remove("danger");
-      }
-    }
-
-    function handleAnswer(selectedIndex, btnEl) {
-      if (isAnswered) return;
-      isAnswered = true;
-      clearInterval(timerInterval);
-      document.getElementById("fiftyFiftyBtn").disabled = true;
-
-      const qObj = currentQuestions[currentIndex];
-      const allBtns = document.querySelectorAll(".answer-btn");
-
-      if (selectedIndex === qObj.ans) {
-        btnEl.classList.add("correct");
-        const pts = 10 + timeLeft; // Bonus rapidité
-        score += pts;
-        correctCount++;
-        document.getElementById("currentScore").textContent = score;
-        showFeedback(`✅ Bonne réponse (+${pts} pts) ! ${qObj.info}`);
-      } else {
-        btnEl.classList.add("wrong");
-        allBtns[qObj.ans].classList.add("correct");
-        showFeedback(`❌ Raté ! ${qObj.info}`);
-      }
-
-      document.getElementById("nextBtn").classList.remove("hidden");
-    }
-
-    function handleTimeout() {
-      if (isAnswered) return;
-      isAnswered = true;
-      document.getElementById("fiftyFiftyBtn").disabled = true;
-
-      const qObj = currentQuestions[currentIndex];
-      const allBtns = document.querySelectorAll(".answer-btn");
-      allBtns[qObj.ans].classList.add("correct");
-
-      showFeedback(`⏱️ Temps écoulé ! ${qObj.info}`);
-      document.getElementById("nextBtn").classList.remove("hidden");
-    }
-
-    function showFeedback(text) {
-      const box = document.getElementById("feedbackBox");
-      box.textContent = text;
-      box.classList.remove("hidden");
-    }
-
-    // Joker 50/50
-    document.getElementById("fiftyFiftyBtn").addEventListener("click", () => {
-      if (jokerUsed || isAnswered) return;
-      jokerUsed = true;
-      const btn = document.getElementById("fiftyFiftyBtn");
-      btn.disabled = true;
-      btn.textContent = "🎯 Joker utilisé";
-
-      const qObj = currentQuestions[currentIndex];
-      const allBtns = Array.from(document.querySelectorAll(".answer-btn"));
-      const wrongBtns = allBtns.filter((_, idx) => idx !== qObj.ans);
-      wrongBtns.sort(() => Math.random() - 0.5).slice(0, 2).forEach(b => {
-        b.classList.add("disabled-opt");
-      });
-    });
-
-    // Question suivante ou fin
-    document.getElementById("nextBtn").addEventListener("click", () => {
-      currentIndex++;
-      if (currentIndex <currentQuestions.length) {
-        showQuestion();
-      } else {
-        endGame();
-      }
-    });
-
-    function endGame() {
-      clearInterval(timerInterval);
-      quizScreen.classList.add("hidden");
-      endScreen.classList.remove("hidden");
-
-      saveStats(score);
-
-      document.getElementById("finalScore").textContent = `${score} pts`;
-      document.getElementById("summaryText").textContent =
-        `Vous avez trouvé ${correctCount} bonnes réponses sur ${currentQuestions.length}.`;
-
-      let rank = "🌱 Pionnier Débutant";
-      if (correctCount >= 9) rank = "👑 Grand Maître PiMix";
-      else if (correctCount >= 7) rank = "🔥 Expert Pi Network";
-      else if (correctCount >= 5) rank = "⚡ Bon Challenger";
-
-      document.getElementById("rankText").textContent = rank;
-    }
-
-    document.getElementById("startBtn").addEventListener("click", startGame);
-    document.getElementById("replayBtn").addEventListener("click", startGame);
-    document.getElementById("homeBtn").addEventListener("click", () => {
-      endScreen.classList.add("hidden");
-      startScreen.classList.remove("hidden");
-    });
-
-    refreshHomeStats();
-  </script>
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
