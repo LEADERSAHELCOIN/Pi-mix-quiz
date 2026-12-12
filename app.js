@@ -3,9 +3,7 @@ const SUPABASE_KEY = "sb_publishable_cgGl7By6ucJ9oyWIO0HjwA__EfR0j6L";
 
 let sb = null;
 try {
-  if (window.supabase) {
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  }
+  if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 } catch (e) { console.log("Init Supabase:", e); }
 
 try {
@@ -63,6 +61,16 @@ async function syncPlayerToDB() {
   } catch (e) { console.error("Sync DB:", e); }
 }
 
+async function onIncompletePaymentFound(payment) {
+  if (payment && payment.identifier && payment.transaction && payment.transaction.txid) {
+    await fetch("/api/complete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paymentId: payment.identifier, txid: payment.transaction.txid })
+    }).catch(() => {});
+  }
+}
+
 async function connectPi() {
   const msg = $("piStatusMsg");
   if (!window.Pi) {
@@ -71,7 +79,7 @@ async function connectPi() {
   }
   msg.textContent = "Connexion à Pi en cours...";
   try {
-    const auth = await Pi.authenticate(["username", "payments"], () => {});
+    const auth = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
     const uname = auth.user.username;
     isPiConnected = true;
 
@@ -110,8 +118,8 @@ function updateAllUI() {
   $("profName").textContent = isPiConnected ? "@" + player.username : "Mode Invité";
   $("profRank").textContent = getRank(player.points);
   $("profGames").textContent = player.games_played;
-  $("profRate").textContent = player.harvest_rate + " pts/h";
-  $("harvestRateBadge").textContent = `Vitesse : ${player.harvest_rate} pts / heure`;
+  $("profRate").textContent = player.harvest_rate + " PiM/h";
+  $("harvestRateBadge").textContent = `Vitesse : ${player.harvest_rate} PiM / heure`;
 
   if (isPiConnected) {
     $("piLoginBtn").classList.add("hidden");
@@ -121,7 +129,6 @@ function updateAllUI() {
   updateHarvestUI();
 }
 
-// Navigation onglets
 function switchTab(tabId) {
   document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
   document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
@@ -135,7 +142,6 @@ document.querySelectorAll(".nav-item").forEach(btn => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
 
-// Choix catégorie
 document.querySelectorAll(".cat-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
@@ -144,7 +150,6 @@ document.querySelectorAll(".cat-btn").forEach(btn => {
   });
 });
 
-// Quiz
 function startGame() {
   const pool = selectedCat === "mix"
     ? QUESTIONS_BANK
@@ -215,7 +220,7 @@ function checkAnswer(idx, btn) {
     matchScore += pts;
     matchCorrect++;
     $("qMatchScore").textContent = matchScore;
-    showFeedback(`✅ Bravo (+${pts} pts) ! ${q.info}`);
+    showFeedback(`✅ Bravo (+${pts} PiM) ! ${q.info}`);
   } else {
     btn.classList.add("wrong");
     btns[q.ans].classList.add("correct");
@@ -273,15 +278,14 @@ async function finishGame() {
   const bonusRate = matchCorrect >= 3 && player.harvest_rate < 60 ? 2 : 0;
   player.harvest_rate += bonusRate;
 
-  $("endScore").textContent = `+${matchScore} pts`;
+  $("endScore").textContent = `+${matchScore} PiM`;
   $("endSummary").textContent = `${matchCorrect} / ${currentQuestions.length} bonnes réponses.` +
-    (bonusRate ? ` ⚡ Votre vitesse de récolte augmente (+2 pts/h) !` : "");
+    (bonusRate ? ` ⚡ Votre vitesse de récolte augmente (+2 PiM/h) !` : "");
 
   updateAllUI();
   await syncPlayerToDB();
 }
 
-// Récolte 24h
 function updateHarvestUI() {
   const ring = $("harvestRing");
   const amtEl = $("harvestAmt");
@@ -290,7 +294,7 @@ function updateHarvestUI() {
 
   if (!player.harvest_start) {
     ring.classList.remove("active");
-    amtEl.textContent = "0.00 pts";
+    amtEl.textContent = "0.00 PiM";
     timerEl.textContent = "Session prête (24h)";
     btn.textContent = "⚡ Démarrer la récolte 24h";
     btn.disabled = false;
@@ -306,11 +310,11 @@ function updateHarvestUI() {
   const generated = (cappedMs / 3600000) * player.harvest_rate;
   const claimable = Math.floor(generated);
 
-  amtEl.textContent = `+${generated.toFixed(2)} pts`;
+  amtEl.textContent = `+${generated.toFixed(2)} PiM`;
 
   if (elapsedMs >= maxMs) {
     timerEl.textContent = "Coffre 24h plein !";
-    btn.textContent = `🎁 Récolter +${claimable} pts`;
+    btn.textContent = `🎁 Récolter +${claimable} PiM`;
     btn.disabled = false;
   } else {
     const rem = maxMs - elapsedMs;
@@ -319,7 +323,7 @@ function updateHarvestUI() {
     const s = Math.floor((rem % 60000) / 1000);
     timerEl.textContent = `Reste ${h}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`;
     if (claimable >= 1) {
-      btn.textContent = `🎁 Récolter maintenant (+${claimable} pts)`;
+      btn.textContent = `🎁 Récolter maintenant (+${claimable} PiM)`;
       btn.disabled = false;
     } else {
       btn.textContent = "⏳ Récolte en cours...";
@@ -342,7 +346,7 @@ $("harvestBtn").addEventListener("click", async () => {
     player.harvest_start = null;
     updateAllUI();
     await syncPlayerToDB();
-    alert(`🎉 +${earned} points ajoutés à votre compte !`);
+    alert(`🎉 +${earned} PiM ajoutés à votre compte !`);
   }
 });
 
@@ -350,7 +354,6 @@ setInterval(() => {
   if (player.harvest_start) updateHarvestUI();
 }, 1000);
 
-// Classement
 function esc(str) {
   return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
@@ -365,14 +368,14 @@ async function loadLeaderboard() {
       .order("points", { ascending: false })
       .limit(20);
     if (error || !data || data.length === 0) {
-      list.innerHTML = "<p class='note'>Aucun joueur classé pour le moment. Connectez-vous avec Pi et jouez !</p>";
+      list.innerHTML = "<p class='note'>Aucun joueur classé pour le moment.</p>";
       return;
     }
     list.innerHTML = data.map((u, i) => {
       const med = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
       return `<div class="list-item">
         <div class="list-left"><span class="rank-num">${med}</span><strong>@${esc(u.username)}</strong></div>
-        <span style="color:var(--gold); font-weight:800;">${u.points} pts</span>
+        <span style="color:var(--gold); font-weight:800;">${u.points} PiM</span>
       </div>`;
     }).join("");
   } catch {
@@ -380,7 +383,6 @@ async function loadLeaderboard() {
   }
 }
 
-// Boutique
 function updateShopButtons() {
   $("buyJ1").disabled = player.points < 100;
   $("buyJ3").disabled = player.points < 250;
@@ -398,6 +400,44 @@ async function buyItem(cost, action) {
 $("buyJ1").addEventListener("click", () => buyItem(100, () => { player.jokers += 1; }));
 $("buyJ3").addEventListener("click", () => buyItem(250, () => { player.jokers += 3; }));
 $("buyBoost").addEventListener("click", () => buyItem(400, () => { player.harvest_rate += 5; }));
+
+// Paiement Test-Pi (Pack VIP)
+$("buyVipPi").addEventListener("click", () => {
+  if (!window.Pi || !isPiConnected) {
+    alert("Connectez-vous d'abord avec votre compte Pi dans le Pi Browser !");
+    return;
+  }
+  Pi.createPayment({
+    amount: 0.01,
+    memo: "Pack VIP PiMix Quiz (+5 Jokers & +10 PiM/h)",
+    metadata: { item: "vip_pack", username: player.username }
+  }, {
+    onReadyForServerApproval: async (paymentId) => {
+      const res = await fetch("/api/approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paymentId })
+      });
+      if (!res.ok) alert("Erreur approbation serveur (vérifiez PI_API_KEY sur Vercel).");
+    },
+    onReadyForServerCompletion: async (paymentId, txid) => {
+      const res = await fetch("/api/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paymentId, txid })
+      });
+      if (res.ok) {
+        player.jokers += 5;
+        player.harvest_rate += 10;
+        updateAllUI();
+        await syncPlayerToDB();
+        alert("👑 Paiement réussi ! +5 Jokers et +10 PiM/h ajoutés !");
+      }
+    },
+    onCancel: () => alert("Paiement annulé."),
+    onError: (err) => { console.error(err); alert("Erreur lors du paiement Pi."); }
+  });
+});
 
 $("startBtn").addEventListener("click", startGame);
 $("replayBtn").addEventListener("click", startGame);
