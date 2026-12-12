@@ -1,11 +1,6 @@
 const SUPABASE_URL = "https://ryugjeaqaaoamzftfzwf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_cgGl7By6ucJ9oyWIO0HjwA__EfR0j6L";
 
-let sb = null;
-try {
-  if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-} catch (e) { console.log("Init Supabase:", e); }
-
 try {
   if (window.Pi) Pi.init({ version: "2.0" });
 } catch (e) { console.log("Init Pi:", e); }
@@ -45,10 +40,25 @@ function saveGuestLocal() {
   } catch {}
 }
 
-async function syncPlayerToDB() {
-  if (!isPiConnected || !sb) { saveGuestLocal(); return; }
-  try {
-    await sb.from("players").upsert({
+// Appels directs fiables vers Supabase
+async function dbGetPlayer(uname) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/players?username=eq.${encodeURIComponent(uname)}&select=*`, {
+    headers: { "apikey": SUPABASE_KEY }
+  });
+  if (!r.ok) throw new Error(`Lecture DB (${r.status}): ${await r.text()}`);
+  const rows = await r.json();
+  return rows[0] || null;
+}
+
+async function dbUpsertPlayer() {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/players?on_conflict=username`, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=representation"
+    },
+    body: JSON.stringify({
       username: player.username,
       points: player.points,
       best_score: player.best_score,
@@ -57,8 +67,19 @@ async function syncPlayerToDB() {
       harvest_start: player.harvest_start,
       harvest_rate: player.harvest_rate,
       updated_at: new Date().toISOString()
-    }, { onConflict: "username" });
-  } catch (e) { console.error("Sync DB:", e); }
+    })
+  });
+  if (!r.ok) throw new Error(`Sauvegarde DB (${r.status}): ${await r.text()}`);
+}
+
+async function syncPlayerToDB() {
+  if (!isPiConnected) { saveGuestLocal(); return; }
+  try {
+    await dbUpsertPlayer();
+  } catch (e) {
+    console.error(e);
+    $("piStatusMsg").textContent = "⚠️ " + e.message;
+  }
 }
 
 async function onIncompletePaymentFound(payment) {
@@ -82,24 +103,21 @@ async function connectPi() {
     const auth = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
     const uname = auth.user.username;
     isPiConnected = true;
+    player.username = uname;
 
-    if (sb) {
-      const { data } = await sb.from("players").select("*").eq("username", uname).maybeSingle();
-      if (data) {
-        player = { ...player, ...data };
-      } else {
-        player.username = uname;
-        await syncPlayerToDB();
-      }
+    const existing = await dbGetPlayer(uname);
+    if (existing) {
+      player = { ...player, ...existing };
     } else {
-      player.username = uname;
+      await dbUpsertPlayer();
     }
 
     msg.textContent = "✅ Connecté et synchronisé : @" + player.username;
     updateAllUI();
   } catch (e) {
     console.error(e);
-    msg.textContent = "Connexion Pi impossible ici (utilisez le Pi Browser).";
+    msg.textContent = "⚠️ Erreur : " + (e.message || "Connexion impossible ici.");
+    updateAllUI();
   }
 }
 
@@ -360,14 +378,14 @@ function esc(str) {
 
 async function loadLeaderboard() {
   const list = $("leaderboardList");
-  if (!sb) { list.innerHTML = "<p class='note'>Base de données indisponible.</p>"; return; }
   list.innerHTML = "<p class='note'>Chargement du classement...</p>";
   try {
-    const { data, error } = await sb.from("players")
-      .select("username, points, best_score")
-      .order("points", { ascending: false })
-      .limit(20);
-    if (error || !data || data.length === 0) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/players?select=username,points,best_score&order=points.desc&limit=20`, {
+      headers: { "apikey": SUPABASE_KEY }
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    if (!data || data.length === 0) {
       list.innerHTML = "<p class='note'>Aucun joueur classé pour le moment.</p>";
       return;
     }
@@ -378,8 +396,8 @@ async function loadLeaderboard() {
         <span style="color:var(--gold); font-weight:800;">${u.points} PiM</span>
       </div>`;
     }).join("");
-  } catch {
-    list.innerHTML = "<p class='note'>Erreur de chargement.</p>";
+  } catch (e) {
+    list.innerHTML = `<p class='note'>Erreur classement : ${esc(e.message)}</p>`;
   }
 }
 
@@ -401,7 +419,6 @@ $("buyJ1").addEventListener("click", () => buyItem(100, () => { player.jokers +=
 $("buyJ3").addEventListener("click", () => buyItem(250, () => { player.jokers += 3; }));
 $("buyBoost").addEventListener("click", () => buyItem(400, () => { player.harvest_rate += 5; }));
 
-// Paiement Test-Pi (Pack VIP)
 $("buyVipPi").addEventListener("click", () => {
   if (!window.Pi || !isPiConnected) {
     alert("Connectez-vous d'abord avec votre compte Pi dans le Pi Browser !");
@@ -418,7 +435,10 @@ $("buyVipPi").addEventListener("click", () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ paymentId })
       });
-      if (!res.ok) alert("Erreur approbation serveur (vérifiez PI_API_KEY sur Vercel).");
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        alert("Erreur serveur (" + res.status + ") : " + (d.error || d.message || JSON.stringify(d)));
+      }
     },
     onReadyForServerCompletion: async (paymentId, txid) => {
       const res = await fetch("/api/complete", {
@@ -432,10 +452,13 @@ $("buyVipPi").addEventListener("click", () => {
         updateAllUI();
         await syncPlayerToDB();
         alert("👑 Paiement réussi ! +5 Jokers et +10 PiM/h ajoutés !");
+      } else {
+        const d = await res.json().catch(() => ({}));
+        alert("Erreur finalisation (" + res.status + ") : " + (d.error || d.message || JSON.stringify(d)));
       }
     },
     onCancel: () => alert("Paiement annulé."),
-    onError: (err) => { console.error(err); alert("Erreur lors du paiement Pi."); }
+    onError: (err) => { console.error(err); alert("Erreur Pi : " + (err && err.message ? err.message : err)); }
   });
 });
 
