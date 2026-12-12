@@ -19,7 +19,7 @@
     <div id="tab-play" class="tab-view">
       <div id="homeCard" class="card">
         <div class="stats-grid">
-          <div class="stat-box"><div id="uiPoints" class="stat-val">50</div><div class="stat-lbl">Points</div></div>
+          <div class="stat-box"><div id="uiPoints" class="stat-val">50</div><div class="stat-lbl">PiM</div></div>
           <div class="stat-box"><div id="uiBest" class="stat-val">0</div><div class="stat-lbl">Record</div></div>
           <div class="stat-box"><div id="uiJokers" class="stat-val">2</div><div class="stat-lbl">Jokers</div></div>
         </div>
@@ -35,13 +35,13 @@
 
         <button id="startBtn" class="btn btn-gold">▶ Jouer maintenant</button>
         <button id="piLoginBtn" class="btn btn-pi">🟣 Se connecter avec Pi</button>
-        <p id="piStatusMsg" class="note">Connectez votre compte Pi pour sauvegarder vos points et entrer dans le classement mondial.</p>
+        <p id="piStatusMsg" class="note">Connectez votre compte Pi pour sauvegarder vos PiM et entrer dans le classement mondial.</p>
       </div>
 
       <div id="quizCard" class="card hidden">
         <div class="quiz-top">
           <span id="qCounter">Question 1 / 10</span>
-          <span>Score : <strong id="qMatchScore">0</strong></span>
+          <span>Score : <strong id="qMatchScore">0</strong> PiM</span>
           <span id="timerBox" class="timer">15s</span>
         </div>
         <div class="progress-bar"><div id="qProgress" class="progress-fill"></div></div>
@@ -58,7 +58,7 @@
       <div id="endCard" class="card hidden" style="text-align:center;">
         <div style="font-size:2.8rem;">🏆</div>
         <h2 style="margin:6px 0;">Partie terminée !</h2>
-        <div id="endScore" style="font-size:2.2rem; font-weight:900; color:var(--gold); margin:8px 0;">+0 pts</div>
+        <div id="endScore" style="font-size:2.2rem; font-weight:900; color:var(--gold); margin:8px 0;">+0 PiM</div>
         <p id="endSummary" class="note" style="margin-bottom:16px;"></p>
         <button id="replayBtn" class="btn btn-gold">🔄 Rejouer</button>
         <button id="backHomeBtn" class="btn btn-outline">🏠 Retour</button>
@@ -69,12 +69,12 @@
     <div id="tab-harvest" class="tab-view hidden">
       <div class="card" style="text-align:center;">
         <h2>⚡ Récolte Quotidienne</h2>
-        <p class="note" style="margin-top:4px;">Lancez une session de 24h pour gagner des points PiMix. Réussir des quiz augmente votre vitesse !</p>
+        <p class="note" style="margin-top:4px;">Lancez une session de 24h pour gagner des PiM. Réussir des quiz augmente votre vitesse !</p>
         <div id="harvestRing" class="harvest-ring">
-          <div id="harvestAmt" class="harvest-amount">0.00 pts</div>
+          <div id="harvestAmt" class="harvest-amount">0.00 PiM</div>
           <div id="harvestTimer" class="harvest-sub">Session prête (24h)</div>
         </div>
-        <div id="harvestRateBadge" class="tag" style="margin-bottom:14px;">Vitesse : 10 pts / heure</div>
+        <div id="harvestRateBadge" class="tag" style="margin-bottom:14px;">Vitesse : 10 PiM / heure</div>
         <button id="harvestBtn" class="btn btn-gold">⚡ Démarrer la récolte 24h</button>
       </div>
     </div>
@@ -97,26 +97,33 @@
         <div id="profRank" class="tag" style="margin-top:6px;">🌱 Pionnier Débutant</div>
         <div class="stats-grid" style="grid-template-columns:1fr 1fr; margin-top:10px; margin-bottom:0;">
           <div class="stat-box"><div id="profGames" class="stat-val">0</div><div class="stat-lbl">Parties jouées</div></div>
-          <div class="stat-box"><div id="profRate" class="stat-val">10 pts/h</div><div class="stat-lbl">Vitesse récolte</div></div>
+          <div class="stat-box"><div id="profRate" class="stat-val">10 PiM/h</div><div class="stat-lbl">Vitesse récolte</div></div>
         </div>
         <button id="profLoginBtn" class="btn btn-pi" style="margin-top:12px;">🟣 Se connecter avec Pi</button>
       </div>
 
-      <div class="card">
-        <div class="section-title">🛒 Boutique (avec vos points)</div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="section-title">🛒 Boutique (avec vos PiM)</div>
         <div class="list-item">
           <div><strong>🎯 +1 Joker 50/50</strong><div style="font-size:0.75rem; color:var(--muted);">Élimine 2 mauvaises réponses</div></div>
-          <button id="buyJ1" class="shop-btn">100 pts</button>
+          <button id="buyJ1" class="shop-btn">100 PiM</button>
         </div>
         <div class="list-item">
-          <div><strong>🎯 Pack 3 Jokers</strong><div style="font-size:0.75rem; color:var(--muted);">Économisez 50 pts</div></div>
-          <button id="buyJ3" class="shop-btn">250 pts</button>
+          <div><strong>🎯 Pack 3 Jokers</strong><div style="font-size:0.75rem; color:var(--muted);">Économisez 50 PiM</div></div>
+          <button id="buyJ3" class="shop-btn">250 PiM</button>
         </div>
         <div class="list-item">
-          <div><strong>⚡ Boost +5 pts/h</strong><div style="font-size:0.75rem; color:var(--muted);">Accélère la récolte 24h</div></div>
-          <button id="buyBoost" class="shop-btn">400 pts</button>
+          <div><strong>⚡ Boost +5 PiM/h</strong><div style="font-size:0.75rem; color:var(--muted);">Accélère la récolte 24h</div></div>
+          <button id="buyBoost" class="shop-btn">400 PiM</button>
         </div>
-        <p class="note">💎 Bientôt : packs VIP payables en Test-Pi !</p>
+      </div>
+
+      <div class="card">
+        <div class="section-title">💎 Boutique Pi (Testnet)</div>
+        <div class="list-item" style="margin-bottom:0;">
+          <div><strong>👑 Pack VIP</strong><div style="font-size:0.75rem; color:var(--muted);">+5 Jokers & +10 PiM/h permanent</div></div>
+          <button id="buyVipPi" class="shop-btn" style="background:var(--purple-light); color:#fff;">0.01 Test-Pi</button>
+        </div>
       </div>
     </div>
   </div>
@@ -132,4 +139,4 @@
   <script src="questions.js"></script>
   <script src="app.js"></script>
 </body>
-</html>
+          </html>
