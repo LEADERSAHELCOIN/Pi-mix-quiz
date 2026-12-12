@@ -1,5 +1,6 @@
 const SUPABASE_URL = "https://ryugjeaqaaoamzftfzwf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_cgGl7By6ucJ9oyWIO0HjwA__EfR0j6L";
+const MAX_DAILY_FREE = 5;
 
 try {
   if (window.Pi) Pi.init({ version: "2.0" });
@@ -12,7 +13,10 @@ let player = {
   games_played: 0,
   jokers: 2,
   harvest_start: null,
-  harvest_rate: 10
+  harvest_rate: 10,
+  daily_plays: 0,
+  last_play_date: null,
+  extra_plays: 0
 };
 let isPiConnected = false;
 let selectedCat = "mix";
@@ -27,6 +31,25 @@ let jokerUsedMatch = false;
 
 const $ = (id) => document.getElementById(id);
 
+function getTodayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function normalizeDailyPlays() {
+  const today = getTodayStr();
+  if (player.last_play_date !== today) {
+    player.daily_plays = 0;
+    player.last_play_date = today;
+  }
+}
+
+function getAvailablePlays() {
+  normalizeDailyPlays();
+  const freeLeft = Math.max(0, MAX_DAILY_FREE - (player.daily_plays || 0));
+  const bonus = player.extra_plays || 0;
+  return { freeLeft, bonus, total: freeLeft + bonus };
+}
+
 function loadGuestLocal() {
   try {
     const saved = localStorage.getItem("pimix_v2_guest");
@@ -40,7 +63,6 @@ function saveGuestLocal() {
   } catch {}
 }
 
-// Appels directs fiables vers Supabase
 async function dbGetPlayer(uname) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/players?username=eq.${encodeURIComponent(uname)}&select=*`, {
     headers: { "apikey": SUPABASE_KEY }
@@ -66,6 +88,9 @@ async function dbUpsertPlayer() {
       jokers: player.jokers,
       harvest_start: player.harvest_start,
       harvest_rate: player.harvest_rate,
+      daily_plays: player.daily_plays || 0,
+      last_play_date: player.last_play_date || getTodayStr(),
+      extra_plays: player.extra_plays || 0,
       updated_at: new Date().toISOString()
     })
   });
@@ -108,9 +133,9 @@ async function connectPi() {
     const existing = await dbGetPlayer(uname);
     if (existing) {
       player = { ...player, ...existing };
-    } else {
-      await dbUpsertPlayer();
     }
+    normalizeDailyPlays();
+    await dbUpsertPlayer();
 
     msg.textContent = "✅ Connecté et synchronisé : @" + player.username;
     updateAllUI();
@@ -138,6 +163,14 @@ function updateAllUI() {
   $("profGames").textContent = player.games_played;
   $("profRate").textContent = player.harvest_rate + " PiM/h";
   $("harvestRateBadge").textContent = `Vitesse : ${player.harvest_rate} PiM / heure`;
+
+  const p = getAvailablePlays();
+  if (p.total > 0) {
+    $("playsLeftBadge").textContent = `🎮 Parties dispo : ${p.freeLeft}/${MAX_DAILY_FREE} gratuites` +
+      (p.bonus > 0 ? ` (+${p.bonus} bonus)` : "");
+  } else {
+    $("playsLeftBadge").textContent = "⏳ Limite du jour atteinte (0/5). Achetez +5 parties dans Profil ou revenez demain !";
+  }
 
   if (isPiConnected) {
     $("piLoginBtn").classList.add("hidden");
@@ -168,7 +201,21 @@ document.querySelectorAll(".cat-btn").forEach(btn => {
   });
 });
 
-function startGame() {
+async function startGame() {
+  const p = getAvailablePlays();
+  if (p.total <= 0) {
+    alert("⏳ Vous avez utilisé vos 5 parties gratuites du jour !\n\nAllez dans 👤 Profil pour acheter +5 parties avec vos PiM (ou le Pack VIP Test-Pi), ou revenez demain !");
+    return;
+  }
+
+  if (p.freeLeft > 0) {
+    player.daily_plays = (player.daily_plays || 0) + 1;
+  } else {
+    player.extra_plays = Math.max(0, (player.extra_plays || 0) - 1);
+  }
+  updateAllUI();
+  syncPlayerToDB();
+
   const pool = selectedCat === "mix"
     ? QUESTIONS_BANK
     : QUESTIONS_BANK.filter(q => q.type === selectedCat);
@@ -402,6 +449,7 @@ async function loadLeaderboard() {
 }
 
 function updateShopButtons() {
+  $("buyPlays").disabled = player.points < 150;
   $("buyJ1").disabled = player.points < 100;
   $("buyJ3").disabled = player.points < 250;
   $("buyBoost").disabled = player.points < 400 || player.harvest_rate >= 100;
@@ -415,6 +463,7 @@ async function buyItem(cost, action) {
   await syncPlayerToDB();
 }
 
+$("buyPlays").addEventListener("click", () => buyItem(150, () => { player.extra_plays = (player.extra_plays || 0) + 5; }));
 $("buyJ1").addEventListener("click", () => buyItem(100, () => { player.jokers += 1; }));
 $("buyJ3").addEventListener("click", () => buyItem(250, () => { player.jokers += 3; }));
 $("buyBoost").addEventListener("click", () => buyItem(400, () => { player.harvest_rate += 5; }));
@@ -426,7 +475,7 @@ $("buyVipPi").addEventListener("click", () => {
   }
   Pi.createPayment({
     amount: 0.01,
-    memo: "Pack VIP PiMix Quiz (+5 Jokers & +10 PiM/h)",
+    memo: "Pack VIP PiMix Quiz (+5 Jokers, +10 PiM/h & +10 Parties)",
     metadata: { item: "vip_pack", username: player.username }
   }, {
     onReadyForServerApproval: async (paymentId) => {
@@ -449,9 +498,10 @@ $("buyVipPi").addEventListener("click", () => {
       if (res.ok) {
         player.jokers += 5;
         player.harvest_rate += 10;
+        player.extra_plays = (player.extra_plays || 0) + 10;
         updateAllUI();
         await syncPlayerToDB();
-        alert("👑 Paiement réussi ! +5 Jokers et +10 PiM/h ajoutés !");
+        alert("👑 Paiement réussi ! +5 Jokers, +10 PiM/h et +10 Parties ajoutés !");
       } else {
         const d = await res.json().catch(() => ({}));
         alert("Erreur finalisation (" + res.status + ") : " + (d.error || d.message || JSON.stringify(d)));
