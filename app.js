@@ -19,6 +19,7 @@ let player = {
   extra_plays: 0
 };
 let isPiConnected = false;
+let isConnecting = false;
 let selectedCat = "mix";
 let currentQuestions = [];
 let qIndex = 0;
@@ -60,6 +61,60 @@ function loadGuestLocal() {
 function saveGuestLocal() {
   try {
     if (!isPiConnected) localStorage.setItem("pimix_v2_guest", JSON.stringify(player));
+  } catch {}
+}
+
+function saveActiveMatch(nextIdx) {
+  try {
+    localStorage.setItem("pimix_active_match", JSON.stringify({
+      username: player.username,
+      questions: currentQuestions,
+      qIndex: nextIdx,
+      matchScore,
+      matchCorrect,
+      jokerUsedMatch
+    }));
+  } catch {}
+}
+
+function clearActiveMatch() {
+  try { localStorage.removeItem("pimix_active_match"); } catch {}
+}
+
+function restoreActiveMatch() {
+  try {
+    const raw = localStorage.getItem("pimix_active_match");
+    if (!raw) return;
+    const m = JSON.parse(raw);
+    if (!m || m.username !== player.username || !Array.isArray(m.questions)) return;
+    if (m.qIndex >= m.questions.length) {
+      clearActiveMatch();
+      return;
+    }
+    currentQuestions = m.questions;
+    qIndex = m.qIndex;
+    matchScore = m.matchScore || 0;
+    matchCorrect = m.matchCorrect || 0;
+    jokerUsedMatch = !!m.jokerUsedMatch;
+
+    $("bottomNav").classList.add("hidden");
+    $("homeCard").classList.add("hidden");
+    $("endCard").classList.add("hidden");
+    $("quizCard").classList.remove("hidden");
+    showQuestion();
+  } catch {}
+}
+
+function getSeenQuestions() {
+  try { return JSON.parse(localStorage.getItem("pimix_seen_qs") || "[]"); } catch { return []; }
+}
+
+function markQuestionsSeen(qs) {
+  try {
+    const seen = new Set(getSeenQuestions());
+    qs.forEach(q => seen.add(q.q));
+    const arr = Array.from(seen).slice(-40);
+    localStorage.setItem("pimix_seen_qs", JSON.stringify(arr));
   } catch {}
 }
 
@@ -123,6 +178,7 @@ async function connectPi() {
     msg.textContent = "Ouvrez l'application dans le Pi Browser pour connecter votre compte Pi.";
     return;
   }
+  isConnecting = true;
   msg.textContent = "Connexion à Pi en cours...";
   try {
     const auth = await Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
@@ -139,10 +195,13 @@ async function connectPi() {
 
     msg.textContent = "✅ Connecté et synchronisé : @" + player.username;
     updateAllUI();
+    restoreActiveMatch();
   } catch (e) {
     console.error(e);
     msg.textContent = "⚠️ Erreur : " + (e.message || "Connexion impossible ici.");
     updateAllUI();
+  } finally {
+    isConnecting = false;
   }
 }
 
@@ -202,6 +261,10 @@ document.querySelectorAll(".cat-btn").forEach(btn => {
 });
 
 async function startGame() {
+  if (isConnecting) {
+    alert("Connexion à votre compte Pi en cours, patientez 1 seconde...");
+    return;
+  }
   const p = getAvailablePlays();
   if (p.total <= 0) {
     alert("⏳ Vous avez utilisé vos 5 parties gratuites du jour !\n\nAllez dans 👤 Profil pour acheter +5 parties avec vos PiM (ou le Pack VIP Test-Pi), ou revenez demain !");
@@ -213,14 +276,20 @@ async function startGame() {
   } else {
     player.extra_plays = Math.max(0, (player.extra_plays || 0) - 1);
   }
-  updateAllUI();
-  syncPlayerToDB();
 
   const pool = selectedCat === "mix"
     ? QUESTIONS_BANK
     : QUESTIONS_BANK.filter(q => q.type === selectedCat);
-  currentQuestions = [...pool].sort(() => Math.random() - 0.5).slice(0, 10);
+  const seen = new Set(getSeenQuestions());
+  const unseen = pool.filter(q => !seen.has(q.q)).sort(() => Math.random() - 0.5);
+  const already = pool.filter(q => seen.has(q.q)).sort(() => Math.random() - 0.5);
+  currentQuestions = [...unseen, ...already].slice(0, 10);
+  markQuestionsSeen(currentQuestions);
+
   qIndex = 0; matchScore = 0; matchCorrect = 0; jokerUsedMatch = false;
+  saveActiveMatch(0);
+  updateAllUI();
+  syncPlayerToDB();
 
   $("bottomNav").classList.add("hidden");
   $("homeCard").classList.add("hidden");
@@ -284,13 +353,19 @@ function checkAnswer(idx, btn) {
     const pts = 10 + timeLeft;
     matchScore += pts;
     matchCorrect++;
+    player.points += pts;
+    if (matchScore > player.best_score) player.best_score = matchScore;
     $("qMatchScore").textContent = matchScore;
-    showFeedback(`✅ Bravo (+${pts} PiM) ! ${q.info}`);
+    showFeedback(`✅ Bravo (+${pts} PiM ajoutés) ! ${q.info}`);
   } else {
     btn.classList.add("wrong");
     btns[q.ans].classList.add("correct");
     showFeedback(`❌ Raté ! ${q.info}`);
   }
+
+  saveActiveMatch(qIndex + 1);
+  updateAllUI();
+  syncPlayerToDB();
   $("nextBtn").classList.remove("hidden");
 }
 
@@ -300,6 +375,7 @@ function onTimeout() {
   $("jokerBtn").disabled = true;
   const q = currentQuestions[qIndex];
   document.querySelectorAll(".answer-btn")[q.ans].classList.add("correct");
+  saveActiveMatch(qIndex + 1);
   showFeedback(`⏱️ Temps écoulé ! ${q.info}`);
   $("nextBtn").classList.remove("hidden");
 }
@@ -321,25 +397,29 @@ $("jokerBtn").addEventListener("click", () => {
   const btns = Array.from(document.querySelectorAll(".answer-btn"));
   btns.filter((_, i) => i !== q.ans).sort(() => Math.random() - 0.5).slice(0, 2)
     .forEach(b => b.classList.add("disabled-opt"));
+  saveActiveMatch(qIndex);
   updateAllUI();
   syncPlayerToDB();
 });
 
 $("nextBtn").addEventListener("click", () => {
   qIndex++;
-  if (qIndex < currentQuestions.length) showQuestion();
-  else finishGame();
+  if (qIndex < currentQuestions.length) {
+    saveActiveMatch(qIndex);
+    showQuestion();
+  } else {
+    finishGame();
+  }
 });
 
 async function finishGame() {
   clearInterval(timerInt);
+  clearActiveMatch();
   $("quizCard").classList.add("hidden");
   $("endCard").classList.remove("hidden");
   $("bottomNav").classList.remove("hidden");
 
-  player.points += matchScore;
   player.games_played += 1;
-  if (matchScore > player.best_score) player.best_score = matchScore;
   const bonusRate = matchCorrect >= 3 && player.harvest_rate < 60 ? 2 : 0;
   player.harvest_rate += bonusRate;
 
@@ -381,23 +461,29 @@ function updateHarvestUI() {
     timerEl.textContent = "Coffre 24h plein !";
     btn.textContent = `🎁 Récolter +${claimable} PiM`;
     btn.disabled = false;
-  } else {
+  } else if (claimable >= 1) {
     const rem = maxMs - elapsedMs;
     const h = Math.floor(rem / 3600000);
     const m = Math.floor((rem % 3600000) / 60000);
     const s = Math.floor((rem % 60000) / 1000);
     timerEl.textContent = `Reste ${h}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`;
-    if (claimable >= 1) {
-      btn.textContent = `🎁 Récolter maintenant (+${claimable} PiM)`;
-      btn.disabled = false;
-    } else {
-      btn.textContent = "⏳ Récolte en cours...";
-      btn.disabled = true;
-    }
+    btn.textContent = `🎁 Récolter maintenant (+${claimable} PiM)`;
+    btn.disabled = false;
+  } else {
+    const secsToOne = Math.max(1, Math.ceil((1 - generated) / (player.harvest_rate / 3600)));
+    const nm = Math.floor(secsToOne / 60);
+    const ns = secsToOne % 60;
+    timerEl.textContent = `Prochain +1 PiM dans ${nm}m ${String(ns).padStart(2,"0")}s`;
+    btn.textContent = "⏳ Récolte active (continue même app fermée)";
+    btn.disabled = true;
   }
 }
 
 $("harvestBtn").addEventListener("click", async () => {
+  if (isConnecting) {
+    alert("Connexion en cours, patientez 1 seconde...");
+    return;
+  }
   if (!player.harvest_start) {
     player.harvest_start = new Date().toISOString();
     updateAllUI();
@@ -526,4 +612,6 @@ loadGuestLocal();
 updateAllUI();
 if (window.Pi && (/PiBrowser/i.test(navigator.userAgent) || location.hostname.includes("pinet.com"))) {
   connectPi();
-}
+} else {
+  restoreActiveMatch();
+    }
